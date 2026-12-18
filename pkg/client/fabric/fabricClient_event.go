@@ -1,10 +1,10 @@
 package fabric
 
 import (
+	"fmt"
 	resBase "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/base"
 	eventreq "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/req/fabric/event"
 	eventres "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/res/fabric/event"
-	"github.com/pkg/errors"
 )
 
 const (
@@ -25,7 +25,7 @@ func (c *FabricClient) EventRegister(body eventreq.RegisterReqDataBody) (*eventr
 
 	err := c.Call(EventRegister, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", EventRegister)
+		return nil, fmt.Errorf("call %s has error: %w", EventRegister, err)
 	}
 	return res, nil
 }
@@ -41,7 +41,7 @@ func (c *FabricClient) BlockEventRegister(body eventreq.RegisterReqDataBody) (*e
 
 	err := c.Call(BlockEventRegister, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", BlockEventRegister)
+		return nil, fmt.Errorf("call %s has error: %w", BlockEventRegister, err)
 	}
 	return res, nil
 }
@@ -56,7 +56,7 @@ func (c *FabricClient) EventQuery() (*eventres.QueryResData, error) {
 
 	err := c.Call(EventQuery, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", EventQuery)
+		return nil, fmt.Errorf("call %s has error: %w", EventQuery, err)
 	}
 	return res, nil
 }
@@ -73,7 +73,7 @@ func (c *FabricClient) EventRemove(body eventreq.RemoveReqDataBody) (*resBase.Ba
 	err := c.Call(EventRemove, req, res)
 
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", EventRemove)
+		return nil, fmt.Errorf("call %s has error: %w", EventRemove, err)
 	}
 	return res, nil
 }

@@ -1,13 +1,13 @@
 package client
 
 import (
+	"fmt"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/config"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/base"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/enum"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/sign"
 	"github.com/BSNDA/bsn-sdk-crypto/key"
 	crySign "github.com/BSNDA/bsn-sdk-crypto/sign"
-	"github.com/pkg/errors"
 	"github.com/wonderivan/logger"
 )
 
@@ -22,17 +22,17 @@ func (c *Client) SetAlgorithm(algorithmType enum.App_AlgorithmType, puk, pri str
 
 	privKey, err := key.NewPrivateKeyProvider(kt, pri)
 	if err != nil {
-		return errors.WithMessagef(err, "new [%s] private key provider key has error", kt.String())
+		return fmt.Errorf("new [%s] private key provider key has error: %w", kt.String(), err)
 	}
 
 	pubKey, err := key.NewPublicProvider(kt, puk)
 	if err != nil {
-		return errors.WithMessagef(err, "new [%s] public key provider key has error", kt.String())
+		return fmt.Errorf("new [%s] public key provider key has error: %w", kt.String(), err)
 	}
 
 	sh, err := crySign.NewSignProvider(crySign.WithPrivateKey(privKey), crySign.WithPublicKey(pubKey))
 	if err != nil {
-		return errors.WithMessagef(err, "new [%s] sign provider has error", kt.String())
+		return fmt.Errorf("new [%s] sign provider has error: %w", kt.String(), err)
 	}
 
 	c.sign = sign.NewCrypto(sh)

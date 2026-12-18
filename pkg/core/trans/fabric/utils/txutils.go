@@ -11,10 +11,11 @@ Please review third_party pinning scripts and patches for more details.
 package utils
 
 import (
+	"errors"
+	"fmt"
 	"github.com/golang/protobuf/proto"
 	"github.com/hyperledger/fabric-protos-go/common"
 	"github.com/hyperledger/fabric-protos-go/peer"
-	"github.com/pkg/errors"
 )
 
 // GetPayloads gets the underlying payload objects in a TransactionAction
@@ -51,7 +52,7 @@ func GetEnvelopeFromBlock(data []byte) (*common.Envelope, error) {
 	var err error
 	env := &common.Envelope{}
 	if err = proto.Unmarshal(data, env); err != nil {
-		return nil, errors.Wrap(err, "error unmarshaling Envelope")
+		return nil, fmt.Errorf("error unmarshaling Envelope: %w", err)
 	}
 
 	return env, nil

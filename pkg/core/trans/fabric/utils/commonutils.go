@@ -14,10 +14,10 @@ import (
 	"fmt"
 	"time"
 
+	"errors"
 	"github.com/golang/protobuf/proto"
 	"github.com/golang/protobuf/ptypes/timestamp"
 	cb "github.com/hyperledger/fabric-protos-go/common"
-	"github.com/pkg/errors"
 )
 
 // MarshalOrPanic serializes a protobuf message and panics if this
@@ -58,7 +58,7 @@ func ExtractEnvelope(block *cb.Block, index int) (*cb.Envelope, error) {
 	}
 	marshaledEnvelope := block.Data.Data[index]
 	envelope, err := GetEnvelopeFromBlock(marshaledEnvelope)
-	err = errors.WithMessage(err, fmt.Sprintf("block data does not carry an envelope at index %d", index))
+	err = fmt.Errorf("block data does not carry an envelope at index %d: %w", index, err)
 	return envelope, err
 }
 
@@ -76,7 +76,7 @@ func ExtractPayloadOrPanic(envelope *cb.Envelope) *cb.Payload {
 func ExtractPayload(envelope *cb.Envelope) (*cb.Payload, error) {
 	payload := &cb.Payload{}
 	err := proto.Unmarshal(envelope.Payload, payload)
-	err = errors.Wrap(err, "no payload in envelope")
+	err = fmt.Errorf("no payload in envelope: %w", err)
 	return payload, err
 }
 
@@ -106,5 +106,5 @@ func MakePayloadHeader(ch *cb.ChannelHeader, sh *cb.SignatureHeader) *cb.Header 
 func UnmarshalChannelHeader(bytes []byte) (*cb.ChannelHeader, error) {
 	chdr := &cb.ChannelHeader{}
 	err := proto.Unmarshal(bytes, chdr)
-	return chdr, errors.Wrap(err, "error unmarshaling ChannelHeader")
+	return chdr, fmt.Errorf("error unmarshaling ChannelHeader: %w", err)
 }
