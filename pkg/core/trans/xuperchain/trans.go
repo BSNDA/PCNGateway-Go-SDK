@@ -7,6 +7,7 @@ import (
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/trans/xuperchain/common"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/trans/xuperchain/crypto"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/trans/xuperchain/pb"
+	"github.com/xuperchain/crypto/core/hash"
 	"time"
 )
 
@@ -75,8 +76,7 @@ func makeTxDigestHash(tx *pb.Transaction) ([]byte, error) {
 		return nil, err
 	}
 
-	cryptoClient := crypto.GetXchainCryptoClient()
-	txHash := cryptoClient.HashUsingDoubleSha256(coreData)
+	txHash := hash.DoubleSha256(coreData)
 
 	return txHash, nil
 }
@@ -88,8 +88,7 @@ func makeTransactionID(tx *pb.Transaction) ([]byte, error) {
 		return nil, err
 	}
 
-	cryptoClient := crypto.GetXchainCryptoClient()
-	txid := cryptoClient.HashUsingDoubleSha256(coreData)
+	txid := hash.DoubleSha256(coreData)
 
 	return txid, nil
 }

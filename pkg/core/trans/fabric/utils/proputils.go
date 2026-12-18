@@ -11,17 +11,17 @@ Please review third_party pinning scripts and patches for more details.
 package utils
 
 import (
+	"fmt"
 	"github.com/golang/protobuf/proto"
 	"github.com/hyperledger/fabric-protos-go/common"
 	"github.com/hyperledger/fabric-protos-go/peer"
-	"github.com/pkg/errors"
 )
 
 // GetHeader Get Header from bytes
 func GetHeader(bytes []byte) (*common.Header, error) {
 	hdr := &common.Header{}
 	err := proto.Unmarshal(bytes, hdr)
-	return hdr, errors.Wrap(err, "error unmarshaling Header")
+	return hdr, fmt.Errorf("error unmarshaling Header: %w", err)
 }
 
 // GetChaincodeHeaderExtension get chaincode header extension given header
@@ -33,42 +33,42 @@ func GetChaincodeHeaderExtension(hdr *common.Header) (*peer.ChaincodeHeaderExten
 
 	chaincodeHdrExt := &peer.ChaincodeHeaderExtension{}
 	err = proto.Unmarshal(chdr.Extension, chaincodeHdrExt)
-	return chaincodeHdrExt, errors.Wrap(err, "error unmarshaling ChaincodeHeaderExtension")
+	return chaincodeHdrExt, fmt.Errorf("error unmarshaling ChaincodeHeaderExtension: %w", err)
 }
 
 // GetChaincodeAction gets the ChaincodeAction given chaicnode action bytes
 func GetChaincodeAction(caBytes []byte) (*peer.ChaincodeAction, error) {
 	chaincodeAction := &peer.ChaincodeAction{}
 	err := proto.Unmarshal(caBytes, chaincodeAction)
-	return chaincodeAction, errors.Wrap(err, "error unmarshaling ChaincodeAction")
+	return chaincodeAction, fmt.Errorf("error unmarshaling ChaincodeAction: %w", err)
 }
 
 // GetChaincodeEvents gets the ChaincodeEvents given chaincode event bytes
 func GetChaincodeEvents(eBytes []byte) (*peer.ChaincodeEvent, error) {
 	chaincodeEvent := &peer.ChaincodeEvent{}
 	err := proto.Unmarshal(eBytes, chaincodeEvent)
-	return chaincodeEvent, errors.Wrap(err, "error unmarshaling ChaicnodeEvent")
+	return chaincodeEvent, fmt.Errorf("error unmarshaling ChaicnodeEvent: %w", err)
 }
 
 // GetProposalResponsePayload gets the proposal response payload
 func GetProposalResponsePayload(prpBytes []byte) (*peer.ProposalResponsePayload, error) {
 	prp := &peer.ProposalResponsePayload{}
 	err := proto.Unmarshal(prpBytes, prp)
-	return prp, errors.Wrap(err, "error unmarshaling ProposalResponsePayload")
+	return prp, fmt.Errorf("error unmarshaling ProposalResponsePayload: %w", err)
 }
 
 // GetPayload Get Payload from Envelope message
 func GetPayload(e *common.Envelope) (*common.Payload, error) {
 	payload := &common.Payload{}
 	err := proto.Unmarshal(e.Payload, payload)
-	return payload, errors.Wrap(err, "error unmarshaling Payload")
+	return payload, fmt.Errorf("error unmarshaling Payload: %w", err)
 }
 
 // GetTransaction Get Transaction from bytes
 func GetTransaction(txBytes []byte) (*peer.Transaction, error) {
 	tx := &peer.Transaction{}
 	err := proto.Unmarshal(txBytes, tx)
-	return tx, errors.Wrap(err, "error unmarshaling Transaction")
+	return tx, fmt.Errorf("error unmarshaling Transaction: %w", err)
 
 }
 
@@ -76,21 +76,21 @@ func GetTransaction(txBytes []byte) (*peer.Transaction, error) {
 func GetChaincodeActionPayload(capBytes []byte) (*peer.ChaincodeActionPayload, error) {
 	cap := &peer.ChaincodeActionPayload{}
 	err := proto.Unmarshal(capBytes, cap)
-	return cap, errors.Wrap(err, "error unmarshaling ChaincodeActionPayload")
+	return cap, fmt.Errorf("error unmarshaling ChaincodeActionPayload: %w", err)
 }
 
 // GetChaincodeProposalPayload Get ChaincodeProposalPayload from bytes
 func GetChaincodeProposalPayload(bytes []byte) (*peer.ChaincodeProposalPayload, error) {
 	cpp := &peer.ChaincodeProposalPayload{}
 	err := proto.Unmarshal(bytes, cpp)
-	return cpp, errors.Wrap(err, "error unmarshaling ChaincodeProposalPayload")
+	return cpp, fmt.Errorf("error unmarshaling ChaincodeProposalPayload: %w", err)
 }
 
 // GetSignatureHeader Get SignatureHeader from bytes
 func GetSignatureHeader(bytes []byte) (*common.SignatureHeader, error) {
 	sh := &common.SignatureHeader{}
 	err := proto.Unmarshal(bytes, sh)
-	return sh, errors.Wrap(err, "error unmarshaling SignatureHeader")
+	return sh, fmt.Errorf("error unmarshaling SignatureHeader: %w", err)
 }
 
 // CreateChaincodeProposalWithTxIDNonceAndTransient creates a proposal from
@@ -99,18 +99,18 @@ func CreateChaincodeProposalWithTxIDNonceAndTransient(txid string, typ common.He
 	ccHdrExt := &peer.ChaincodeHeaderExtension{ChaincodeId: cis.ChaincodeSpec.ChaincodeId}
 	ccHdrExtBytes, err := proto.Marshal(ccHdrExt)
 	if err != nil {
-		return nil, "", errors.Wrap(err, "error marshaling ChaincodeHeaderExtension")
+		return nil, "", fmt.Errorf("error marshaling ChaincodeHeaderExtension: %w", err)
 	}
 
 	cisBytes, err := proto.Marshal(cis)
 	if err != nil {
-		return nil, "", errors.Wrap(err, "error marshaling ChaincodeInvocationSpec")
+		return nil, "", fmt.Errorf("error marshaling ChaincodeInvocationSpec: %w", err)
 	}
 
 	ccPropPayload := &peer.ChaincodeProposalPayload{Input: cisBytes, TransientMap: transientMap}
 	ccPropPayloadBytes, err := proto.Marshal(ccPropPayload)
 	if err != nil {
-		return nil, "", errors.Wrap(err, "error marshaling ChaincodeProposalPayload")
+		return nil, "", fmt.Errorf("error marshaling ChaincodeProposalPayload: %w", err)
 	}
 
 	// TODO: epoch is now set to zero. This must be changed once we
@@ -159,7 +159,7 @@ func GetBytesProposalResponsePayload(hash []byte, response *peer.Response, resul
 	}
 	cActBytes, err := proto.Marshal(cAct)
 	if err != nil {
-		return nil, errors.Wrap(err, "error marshaling ChaincodeAction")
+		return nil, fmt.Errorf("error marshaling ChaincodeAction: %w", err)
 	}
 
 	prp := &peer.ProposalResponsePayload{
@@ -167,48 +167,48 @@ func GetBytesProposalResponsePayload(hash []byte, response *peer.Response, resul
 		ProposalHash: hash,
 	}
 	prpBytes, err := proto.Marshal(prp)
-	return prpBytes, errors.Wrap(err, "error marshaling ProposalResponsePayload")
+	return prpBytes, fmt.Errorf("error marshaling ProposalResponsePayload: %w", err)
 }
 
 // GetBytesChaincodeProposalPayload gets the chaincode proposal payload
 func GetBytesChaincodeProposalPayload(cpp *peer.ChaincodeProposalPayload) ([]byte, error) {
 	cppBytes, err := proto.Marshal(cpp)
-	return cppBytes, errors.Wrap(err, "error marshaling ChaincodeProposalPayload")
+	return cppBytes, fmt.Errorf("error marshaling ChaincodeProposalPayload: %w", err)
 }
 
 // GetBytesChaincodeEvent gets the bytes of ChaincodeEvent
 func GetBytesChaincodeEvent(event *peer.ChaincodeEvent) ([]byte, error) {
 	eventBytes, err := proto.Marshal(event)
-	return eventBytes, errors.Wrap(err, "error marshaling ChaincodeEvent")
+	return eventBytes, fmt.Errorf("error marshaling ChaincodeEvent: %w", err)
 }
 
 // GetBytesChaincodeActionPayload get the bytes of ChaincodeActionPayload from
 // the message
 func GetBytesChaincodeActionPayload(cap *peer.ChaincodeActionPayload) ([]byte, error) {
 	capBytes, err := proto.Marshal(cap)
-	return capBytes, errors.Wrap(err, "error marshaling ChaincodeActionPayload")
+	return capBytes, fmt.Errorf("error marshaling ChaincodeActionPayload: %w", err)
 }
 
 // GetBytesProposal returns the bytes of a proposal message
 func GetBytesProposal(prop *peer.Proposal) ([]byte, error) {
 	propBytes, err := proto.Marshal(prop)
-	return propBytes, errors.Wrap(err, "error marshaling Proposal")
+	return propBytes, fmt.Errorf("error marshaling Proposal: %w", err)
 }
 
 // GetBytesTransaction get the bytes of Transaction from the message
 func GetBytesTransaction(tx *peer.Transaction) ([]byte, error) {
 	bytes, err := proto.Marshal(tx)
-	return bytes, errors.Wrap(err, "error unmarshaling Transaction")
+	return bytes, fmt.Errorf("error unmarshaling Transaction: %w", err)
 }
 
 // GetBytesPayload get the bytes of Payload from the message
 func GetBytesPayload(payl *common.Payload) ([]byte, error) {
 	bytes, err := proto.Marshal(payl)
-	return bytes, errors.Wrap(err, "error marshaling Payload")
+	return bytes, fmt.Errorf("error marshaling Payload: %w", err)
 }
 
 // GetBytesEnvelope get the bytes of Envelope from the message
 func GetBytesEnvelope(env *common.Envelope) ([]byte, error) {
 	bytes, err := proto.Marshal(env)
-	return bytes, errors.Wrap(err, "error marshaling Envelope")
+	return bytes, fmt.Errorf("error marshaling Envelope: %w", err)
 }

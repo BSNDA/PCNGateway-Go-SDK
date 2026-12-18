@@ -1,13 +1,13 @@
 package fabric
 
 import (
+	"fmt"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/msp"
 	nodereq "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/req/fabric/node"
 	noderes "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/res/fabric/node"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/trans/fabric"
 	"github.com/hyperledger/fabric-protos-go/common"
 	pb "github.com/hyperledger/fabric-protos-go/peer"
-	"github.com/pkg/errors"
 	"github.com/wonderivan/logger"
 
 	blockconvert "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/trans/fabric"
@@ -30,7 +30,7 @@ func (c *FabricClient) SdkTran(body nodereq.TransReqDataBody, user *msp.UserData
 	if user == nil {
 		user, err = c.LoadUser(body.UserName)
 		if err != nil {
-			return nil, errors.WithMessagef(err, "user [%s] load failed", body.UserName)
+			return nil, fmt.Errorf("user [%s] load failed: %w", body.UserName, err)
 		}
 	}
 
@@ -69,7 +69,7 @@ func (c *FabricClient) ReqChainCode(body nodereq.TransReqDataBody) (*noderes.Tra
 
 	err := c.Call(ReqChainCode, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", ReqChainCode)
+		return nil, fmt.Errorf("call %s has error: %w", ReqChainCode, err)
 	}
 	return res, nil
 }
@@ -85,7 +85,7 @@ func (c *FabricClient) GetTransInfo(body nodereq.TxTransReqDataBody) (*noderes.T
 
 	err := c.Call(GetTransInfo, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", GetTransInfo)
+		return nil, fmt.Errorf("call %s has error: %w", GetTransInfo, err)
 	}
 	return res, nil
 }
@@ -102,7 +102,7 @@ func (c *FabricClient) GetTransData(body nodereq.TxTransReqDataBody) (*noderes.T
 
 	err := c.Call(GetTransData, req, res)
 	if err != nil {
-		return nil, nil, errors.WithMessagef(err, "call %s has error", GetTransData)
+		return nil, nil, fmt.Errorf("call %s has error: %w", GetTransData, err)
 	}
 
 	trans := &pb.ProcessedTransaction{}
@@ -125,7 +125,7 @@ func (c *FabricClient) GetBlockInfo(body nodereq.BlockReqDataBody) (*noderes.Blo
 
 	err := c.Call(GetBlockInfo, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", GetBlockInfo)
+		return nil, fmt.Errorf("call %s has error: %w", GetBlockInfo, err)
 	}
 	return res, nil
 }
@@ -142,7 +142,7 @@ func (c *FabricClient) GetBlockData(body nodereq.BlockReqDataBody) (*noderes.Blo
 
 	err := c.Call(GetBlockData, req, res)
 	if err != nil {
-		return nil, nil, errors.WithMessagef(err, "call %s has error", GetBlockData)
+		return nil, nil, fmt.Errorf("call %s has error: %w", GetBlockData, err)
 	}
 
 	block := &common.Block{}
@@ -167,7 +167,7 @@ func (c *FabricClient) GetLedgerInfo() (*noderes.LedgerResData, error) {
 
 	err := c.Call(GetLedgerInfo, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", GetLedgerInfo)
+		return nil, fmt.Errorf("call %s has error: %w", GetLedgerInfo, err)
 	}
 
 	return res, nil

@@ -2,11 +2,12 @@ package fabric
 
 import (
 	"encoding/hex"
+	"fmt"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/base"
 
+	"errors"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/msp"
 	"github.com/BSNDA/bsn-sdk-crypto/key"
-	"github.com/pkg/errors"
 	"github.com/wonderivan/logger"
 
 	userreq "github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/req/fabric/user"
@@ -28,7 +29,7 @@ func (c *FabricClient) RegisterUser(body userreq.RegisterReqDataBody) (*userres.
 
 	err := c.Call(RegisterUser, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", RegisterUser)
+		return nil, fmt.Errorf("call %s has error: %w", RegisterUser, err)
 	}
 	return res, nil
 }
@@ -43,25 +44,25 @@ func (c *FabricClient) EnrollUser(body userreq.RegisterReqDataBody) (*userres.En
 
 	privKey, err := key.NewPrivateKeyByGen(c.appInfo.AlgorithmType.ToKeyType())
 	if err != nil {
-		return nil, errors.WithMessage(err, "Generate private key has error")
+		return nil, fmt.Errorf("Generate private key has error: %w", err)
 	}
 
 	csrReq := key.NewCertificateRequest(c.subUserCertName(enrollBody.Name))
 
 	csrBytes, err := privKey.GenCSR(csrReq)
 	if err != nil {
-		return nil, errors.WithMessage(err, "Generate csr has error")
+		return nil, fmt.Errorf("Generate csr has error: %w", err)
 	}
 
 	rawKey, err := privKey.KeyPEM()
 	if err != nil {
-		return nil, errors.WithMessage(err, "privateKey to PEM has error")
+		return nil, fmt.Errorf("privateKey to PEM has error: %w", err)
 	}
 
 	// save key
 	err = c.keyOpts.StoreKey(rawKey, hex.EncodeToString(privKey.SKI()))
 	if err != nil {
-		return nil, errors.WithMessage(err, "save privateKey has error")
+		return nil, fmt.Errorf("save privateKey has error: %w", err)
 	}
 
 	user := c.newUser(body.Name)
@@ -99,7 +100,7 @@ func (c *FabricClient) enroll(body userreq.EnrollReqDataBody) (*userres.EnrollRe
 
 	err := c.Call(EnrollUser, req, res)
 	if err != nil {
-		return nil, errors.WithMessagef(err, "call %s has error", EnrollUser)
+		return nil, fmt.Errorf("call %s has error: %w", EnrollUser, err)
 	}
 	return res, nil
 
@@ -134,19 +135,19 @@ func (c *FabricClient) LoadUser(userName string) (*msp.UserData, error) {
 
 	puk, err := key.NewPublicProvider(c.appInfo.AlgorithmType.ToKeyType(), string(user.EnrollmentCertificate))
 	if err != nil {
-		return nil, errors.WithMessage(err, "cert pem load has error")
+		return nil, fmt.Errorf("cert pem load has error: %w", err)
 	}
 
 	alias := hex.EncodeToString(puk.SKI())
 
 	rawkey, err := c.keyOpts.LoadKey(alias)
 	if err != nil {
-		return nil, errors.WithMessage(err, "load private key has error")
+		return nil, fmt.Errorf("load private key has error: %w", err)
 	}
 
 	k, err := key.NewPrivateKeyProvider(c.appInfo.AlgorithmType.ToKeyType(), string(rawkey))
 	if err != nil {
-		return nil, errors.WithMessage(err, "new private key provider has error")
+		return nil, fmt.Errorf("new private key provider has error: %w", err)
 	}
 
 	user.PrivateKey = k

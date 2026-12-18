@@ -11,7 +11,6 @@ import (
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/base"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/enum"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/sign"
-	"github.com/pkg/errors"
 	"github.com/wonderivan/logger"
 )
 
@@ -48,19 +47,19 @@ func (c *NodeClient) SetAlgorithm(algorithmType enum.App_AlgorithmType, pri stri
 
 	privKey, err := key.NewPrivateKeyProvider(kt, pri)
 	if err != nil {
-		return errors.WithMessagef(err, "new [%s] private key provider key has error", kt.String())
+		return fmt.Errorf("new [%s] private key provider key has error: %w", kt.String(), err)
 	}
 
 	puk := config.GetGatewayPublicKey(algorithmType)
 
 	pubKey, err := key.NewPublicProvider(kt, puk)
 	if err != nil {
-		return errors.WithMessagef(err, "new [%s] public key provider key has error", kt.String())
+		return fmt.Errorf("new [%s] public key provider key has error: %w", kt.String(), err)
 	}
 
 	sh, err := crySign.NewSignProvider(crySign.WithPrivateKey(privKey), crySign.WithPublicKey(pubKey))
 	if err != nil {
-		return errors.WithMessagef(err, "new [%s] sign provider has error", kt.String())
+		return fmt.Errorf("new [%s] sign provider has error: %w", kt.String(), err)
 	}
 
 	c.sign = sign.NewCrypto(sh)
@@ -71,7 +70,7 @@ func (c *NodeClient) SetAlgorithm(algorithmType enum.App_AlgorithmType, pri stri
 func (c *NodeClient) Sign(data string) (string, error) {
 	mac, err := c.sign.Sign(data)
 	if err != nil {
-		return "", errors.WithMessage(err, "Exception in signature")
+		return "", fmt.Errorf("Exception in signature: %w", err)
 	}
 	return mac, nil
 }
@@ -99,19 +98,19 @@ func (c *NodeClient) Call(method string, req base.ReqInterface, res base.ResInte
 	reqBytes, err := json.Marshal(req)
 	if err != nil {
 		logger.Error("request parameter serialization failed：", err)
-		return errors.WithMessage(err, "request parameter serialization failed")
+		return fmt.Errorf("request parameter serialization failed: %w", err)
 	}
 
 	resBytes, err := http.SendPost(reqBytes, url)
 	if err != nil {
 		logger.Error("gateway interface call failed：", err)
-		return errors.WithMessage(err, "send post has error")
+		return fmt.Errorf("send post has error: %w", err)
 	}
 
 	err = json.Unmarshal(resBytes, res)
 	if err != nil {
 		logger.Error("return parameter serialization failed：", err)
-		return errors.WithMessage(err, "return parameter serialization failed")
+		return fmt.Errorf("return parameter serialization failed: %w", err)
 	}
 
 	//v :=c.Verify(res.GetMac(),res.GetEncryptionValue())

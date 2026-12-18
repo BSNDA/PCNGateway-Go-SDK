@@ -1,16 +1,16 @@
 package fabric
 
 import (
+	"errors"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/client/fabric/node"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/config"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/base"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/msp"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/util/keystore"
-	"github.com/pkg/errors"
 	"github.com/wonderivan/logger"
 )
 
-//initialize client requested by fabric
+// initialize client requested by fabric
 func InitFabricClient(config *config.Config, opts ...ClientOpts) (*FabricClient, error) {
 
 	//initialize configuration information
@@ -93,9 +93,9 @@ func WithDefaultNodeName(nodeName string) ClientOpts {
 }
 
 // AddCityNode 增加一个城市接入配置
-//  - nodeName 指定的城市名称标识，可以在执行多节点背书交易时，按照nodeName指定背书的城市列表
-//  - gateWayUrl 网关地址
-//  - privateKey 应用在该城市的接入私钥
+//   - nodeName 指定的城市名称标识，可以在执行多节点背书交易时，按照nodeName指定背书的城市列表
+//   - gateWayUrl 网关地址
+//   - privateKey 应用在该城市的接入私钥
 func (c *FabricClient) AddCityNode(nodeName, gateWayUrl, privateKey string) error {
 
 	_, ok := c.nodeClients[nodeName]

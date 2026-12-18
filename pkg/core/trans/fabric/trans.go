@@ -3,9 +3,9 @@ package fabric
 import (
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"github.com/BSNDA/bsn-sdk-crypto/key"
-	"github.com/pkg/errors"
 
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/entity/msp"
 	"github.com/BSNDA/PCNGateway-Go-SDK/pkg/core/trans/fabric/fab"
@@ -279,21 +279,21 @@ func NewEnvelope(user *msp.UserData, proposal *fab.TransactionProposal, resps []
 
 	hdr, err := protos_utils.GetHeader(proposal.Proposal.Header)
 	if err != nil {
-		return nil, errors.WithMessage(err, "unmarshal proposal header failed")
+		return nil, fmt.Errorf("unmarshal proposal header failed: %w", err)
 	}
 
 	payload := common.Payload{Header: hdr, Data: txBytes}
 
 	payloadBytes, err := proto.Marshal(&payload)
 	if err != nil {
-		return nil, errors.WithMessage(err, "marshaling of payload failed")
+		return nil, fmt.Errorf("marshaling of payload failed: %w", err)
 	}
 
 	var signature []byte
 	if user != nil {
 		signature, err = user.Sign(payloadBytes)
 		if err != nil {
-			return nil, errors.WithMessage(err, "envelope sign failed")
+			return nil, fmt.Errorf("envelope sign failed: %w", err)
 		}
 	}
 
@@ -304,13 +304,13 @@ func NewTransaction(proposal *fab.TransactionProposal, resps []*fab.TransactionP
 
 	hdr, err := protos_utils.GetHeader(proposal.Header)
 	if err != nil {
-		return nil, errors.Wrap(err, "unmarshal proposal header failed")
+		return nil, fmt.Errorf("unmarshal proposal header failed: %w", err)
 	}
 
 	// the original payload
 	pPayl, err := protos_utils.GetChaincodeProposalPayload(proposal.Payload)
 	if err != nil {
-		return nil, errors.Wrap(err, "unmarshal proposal payload failed")
+		return nil, fmt.Errorf("unmarshal proposal payload failed: %w", err)
 	}
 
 	// get header extensions so we have the visibility field
@@ -357,7 +357,7 @@ func NewTransaction(proposal *fab.TransactionProposal, resps []*fab.TransactionP
 func validateProposalResponses(responses []*fab.TransactionProposalResponse) error {
 	for _, r := range responses {
 		if r.ProposalResponse.Response.Status < int32(common.Status_SUCCESS) || r.ProposalResponse.Response.Status >= int32(common.Status_BAD_REQUEST) {
-			return errors.Errorf("proposal response was not successful, error code %d, msg %s", r.ProposalResponse.Response.Status, r.ProposalResponse.Response.Message)
+			return fmt.Errorf("proposal response was not successful, error code %d, msg %s", r.ProposalResponse.Response.Status, r.ProposalResponse.Response.Message)
 		}
 	}
 	return nil
